@@ -1,0 +1,431 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CM Servicio Técnico</title>
+
+
+<style>
+
+
+/* ================= LAYOUT GENERAL ================= */
+
+
+body{
+font-family:Arial;
+margin:0;
+background:#eef5ff;
+}
+
+
+.container{
+max-width:900px;
+margin:auto;
+padding:15px;
+}
+
+
+/* ================= HEADER ================= */
+
+
+header{
+background:#005bbb;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+
+header span{color:#ff3b3b}
+
+
+/* ================= NAV ================= */
+
+
+nav{
+display:flex;
+justify-content:space-around;
+background:#0077e6;
+color:white;
+padding:10px;
+flex-wrap:wrap;
+}
+
+
+nav button{
+background:none;
+border:none;
+color:white;
+cursor:pointer;
+padding:5px;
+}
+
+
+/* ================= SECCIONES ================= */
+
+
+.section{display:none}
+.active{display:block}
+
+
+/* ================= TARJETAS ================= */
+
+
+.card{
+background:white;
+padding:12px;
+margin:8px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+cursor:pointer;
+}
+
+
+/* ================= FORM BOX ================= */
+
+
+.form-box{
+background:white;
+padding:15px;
+border-radius:12px;
+box-shadow:0 2px 10px rgba(0,0,0,0.08);
+margin-bottom:15px;
+}
+
+
+/* ================= INPUTS ================= */
+
+
+input,select,textarea{
+width:100%;
+max-width:450px;
+display:block;
+margin:8px auto;
+padding:10px;
+border-radius:8px;
+border:1px solid #ccc;
+box-sizing:border-box;
+}
+
+
+/* ================= BOTONES ================= */
+
+
+button.save{
+background:#005bbb;
+color:white;
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+display:block;
+margin:10px auto;
+}
+
+
+/* ================= DASHBOARD ================= */
+
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin:10px 0;
+}
+
+
+@media(max-width:600px){
+.dashboard{
+grid-template-columns:1fr;
+}
+
+
+input,select,textarea{
+max-width:100%;
+}
+}
+
+
+.big-buttons{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+margin-top:15px;
+}
+
+
+.big-buttons button{
+padding:18px;
+background:#cfe8ff;
+border:none;
+border-radius:12px;
+cursor:pointer;
+}
+
+
+</style>
+</head>
+
+
+<body>
+
+
+<header>
+<h2>CM <span>Servicio Técnico</span></h2>
+</header>
+
+
+<div class="container">
+
+
+<!-- NAV -->
+<nav>
+<button onclick="show('inicio')">Inicio</button>
+<button onclick="show('clientes')">Clientes</button>
+<button onclick="show('servicios')">Servicios</button>
+<button onclick="show('presupuestos')">Presupuestos</button>
+<button onclick="show('taller')">Taller</button>
+</nav>
+
+
+<!-- INICIO -->
+<div id="inicio" class="section active">
+
+
+<div class="dashboard" id="stats"></div>
+
+
+<div class="big-buttons">
+<button onclick="show('clientes')">Clientes</button>
+<button onclick="show('servicios')">Servicios</button>
+<button onclick="show('presupuestos')">Presupuestos</button>
+<button onclick="show('taller')">Taller</button>
+</div>
+
+
+</div>
+
+
+<!-- CLIENTES -->
+<div id="clientes" class="section">
+
+
+<div class="form-box">
+<h3>Nuevo Cliente</h3>
+
+
+<input id="c_nombre" placeholder="Nombre">
+<input id="c_tel" placeholder="Teléfono">
+<input id="c_dir" placeholder="Dirección">
+
+
+<button class="save" onclick="addCliente()">Guardar Cliente</button>
+</div>
+
+
+<div id="listaClientes"></div>
+</div>
+
+
+<!-- FICHA CLIENTE -->
+<div id="fichaCliente" class="section">
+
+
+<button onclick="volver()">⬅ Volver</button>
+
+
+<div class="form-box" id="datosCliente"></div>
+<div class="form-box" id="resumenCliente"></div>
+<div class="form-box" id="historialCliente"></div>
+
+
+</div>
+
+
+<!-- SERVICIOS -->
+<div id="servicios" class="section">
+
+
+<div class="form-box">
+<h3>Nuevo Servicio</h3>
+
+
+<input id="s_cliente" placeholder="Cliente">
+<input id="s_tipo" placeholder="Tipo">
+<input id="s_importe" placeholder="Importe">
+
+
+<select id="s_estado">
+<option>Pendiente</option>
+<option>En proceso</option>
+<option>Finalizado</option>
+</select>
+
+
+<button class="save" onclick="addServicio()">Guardar Servicio</button>
+</div>
+
+
+<div id="listaServicios"></div>
+</div>
+
+
+<!-- PRESUPUESTOS -->
+<div id="presupuestos" class="section">
+
+
+<div class="form-box">
+<h3>Presupuestos</h3>
+<p>En desarrollo...</p>
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<script>
+
+
+/* ================= DATA ================= */
+
+
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+let servicios = JSON.parse(localStorage.getItem("servicios")) || [];
+
+
+function save(){
+localStorage.setItem("clientes",JSON.stringify(clientes));
+localStorage.setItem("servicios",JSON.stringify(servicios));
+}
+
+
+/* ================= NAV ================= */
+
+
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+
+/* ================= CLIENTES ================= */
+
+
+function addCliente(){
+clientes.push({
+nombre:c_nombre.value,
+tel:c_tel.value,
+dir:c_dir.value
+});
+save();
+renderClientes();
+updateStats();
+}
+
+
+function renderClientes(){
+listaClientes.innerHTML = clientes.map(c=>
+`<div class="card" onclick="verFicha('${c.nombre}')">
+${c.nombre} - ${c.tel}
+</div>`
+).join("");
+}
+
+
+/* ================= FICHA ================= */
+
+
+function verFicha(nombre){
+
+
+let c = clientes.find(x=>x.nombre===nombre);
+let hist = servicios.filter(s=>s.cliente===nombre);
+
+
+document.getElementById("clientes").style.display="none";
+document.getElementById("fichaCliente").classList.add("active");
+
+
+datosCliente.innerHTML=`
+<h3>${c.nombre}</h3>
+<p>${c.tel}</p>
+<p>${c.dir}</p>
+`;
+
+
+let total = hist.reduce((a,b)=>a+Number(b.importe||0),0);
+
+
+resumenCliente.innerHTML=`
+<p>Servicios: ${hist.length}</p>
+<p>Total: $${total}</p>
+`;
+
+
+historialCliente.innerHTML = hist.map(h=>
+`<div class="card">${h.tipo} - $${h.importe} - ${h.estado}</div>`
+).join("");
+}
+
+
+function volver(){
+document.getElementById("fichaCliente").classList.remove("active");
+show('clientes');
+}
+
+
+/* ================= SERVICIOS ================= */
+
+
+function addServicio(){
+servicios.push({
+cliente:s_cliente.value,
+tipo:s_tipo.value,
+importe:s_importe.value,
+estado:s_estado.value
+});
+save();
+renderServicios();
+updateStats();
+}
+
+
+function renderServicios(){
+listaServicios.innerHTML = servicios.map(s=>
+`<div class="card">${s.cliente} | ${s.tipo} | $${s.importe}</div>`
+).join("");
+}
+
+
+/* ================= STATS ================= */
+
+
+function updateStats(){
+let total = servicios.reduce((a,b)=>a+Number(b.importe||0),0);
+
+
+stats.innerHTML=`
+<div class="card">Clientes: ${clientes.length}</div>
+<div class="card">Servicios: ${servicios.length}</div>
+<div class="card">Total: $${total}</div>
+`;
+}
+
+
+/* ================= INIT ================= */
+
+
+renderClientes();
+renderServicios();
+updateStats();
+
+
+</script>
+
+
+</body>
+</html>
