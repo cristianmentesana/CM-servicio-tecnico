@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMServicio Técnico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#1C1A17;
+    --surface:#262320;
+    --surface-2:#302C27;
+    --line:#3D3830;
+    --text:#F2EDE4;
+    --muted:#8A8377;
+    --accent:#E8862C;
+    --accent-dim:#5A3C1E;
+    --ok:#5FA779;
+    --danger:#C75C4A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    padding:28px 32px 20px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  header .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  header h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  header .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    padding:3px 8px;
+    border-radius:3px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  nav{
+    display:flex;
+    gap:4px;
+  }
+  nav button{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  nav button.active{
+    color:var(--text);
+    background:var(--surface);
+  }
+  nav button:disabled{
+    opacity:.4;
+    cursor:default;
+  }
+  main{
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 32px 60px;
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:24px;
+  }
+  @media (max-width: 760px){
+    main{grid-template-columns:1fr;}
+  }
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+  }
+  .panel h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    margin:0 0 16px;
+    color:var(--text);
+  }
+  .field{
+    margin-bottom:14px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field input, .field textarea{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:9px 10px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:2px solid var(--accent);
+    outline-offset:-1px;
+    border-color:var(--accent);
+  }
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .actions{
+    display:flex;
+    gap:8px;
+    margin-top:6px;
+  }
+  button.primary{
+    background:var(--accent);
+    color:#1C1A17;
+    border:none;
+    font-weight:600;
+    font-size:13px;
+    padding:10px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    flex:1;
+  }
+  button.primary:hover{filter:brightness(1.08);}
+  button.ghost{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-size:13px;
+    padding:10px 14px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--muted);}
+  .search{
+    margin-bottom:16px;
+  }
+  .search input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    color:var(--text);
+    font-size:13.5px;
+  }
+  .ticket-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .ticket{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px 16px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:6px;
+    position:relative;
+  }
+  .ticket::before{
+    content:"";
+    position:absolute;
+    left:-1px;
+    top:14px;
+    bottom:14px;
+    width:3px;
+    background:var(--accent);
+    border-radius:2px;
+  }
+  .ticket .name{
+    font-weight:600;
+    font-size:14.5px;
+  }
+  .ticket .id{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .ticket .details{
+    grid-column:1/-1;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .ticket .details span b{
+    color:var(--text);
+    font-weight:500;
+  }
+  .ticket .ops{
+    display:flex;
+    gap:6px;
+    align-self:start;
+  }
+  .ticket .ops button{
+    background:none;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:12px;
+    padding:4px 6px;
+  }
+  .ticket .ops button:hover{color:var(--accent);}
+  .ticket .ops button.del:hover{color:var(--danger);}
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    padding:40px 0;
+  }
+  .empty .big{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    color:var(--text);
+    margin-bottom:4px;
+  }
+  .count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:16px;
+  }
+  .panel-head h2{margin:0;}
+  .sync-bar{
+    max-width:1080px;
+    margin:0 auto;
+    padding:12px 32px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid var(--line);
+    font-size:12.5px;
+  }
+  .sync-status{color:var(--muted);}
+  .sync-status.connected{color:var(--ok);}
+  .sync-status.error{color:var(--danger);}
+  button.ghost.small{
+    padding:6px 12px;
+    font-size:12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>CMServicio Técnico</h1>
+    <span class="tag">Gestión interna</span>
+  </div>
+  <nav>
+    <button class="active">Clientes</button>
+    <button disabled title="Próximo módulo">Equipos</button>
+    <button disabled title="Próximo módulo">Reparaciones</button>
+    <button disabled title="Próximo módulo">Historial</button>
+  </nav>
+</header>
+
+<div class="sync-bar">
+  <span id="driveStatus" class="sync-status">○ No conectado a Google Drive</span>
+  <button id="driveConnectBtn" class="ghost small">Conectar con Google Drive</button>
+  <button id="driveSyncBtn" class="ghost small" style="display:none;">Sincronizar ahora</button>
+</div>
+
+<main>
+  <!-- FORMULARIO DE ALTA / EDICIÓN -->
+  <section class="panel">
+    <h2 id="formTitle">Nuevo cliente</h2>
+    <form id="customerForm">
+      <input type="hidden" id="customerId">
+      <div class="field">
+        <label for="nombre">Nombre y apellido</label>
+        <input type="text" id="nombre" placeholder="Ej: María Gómez" required>
+      </div>
+      <div class="field">
+        <label for="telefono">Teléfono</label>
+        <input type="text" id="telefono" placeholder="11 5555-5555" required>
+      </div>
+      <div class="field">
+        <label for="direccion">Dirección</label>
+        <input type="text" id="direccion" placeholder="Calle, número, barrio">
+      </div>
+      <div class="field">
+        <label for="reparacion">Reparación realizada</label>
+        <input type="text" id="reparacion" placeholder="Ej: Cambio de correa, falla en bomba de agua...">
+      </div>
+      <div class="field">
+        <label for="notas">Notas</label>
+        <textarea id="notas" rows="3" placeholder="Referencias, horarios para visitar, etc."></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" id="submitBtn">Guardar cliente</button>
+        <button type="button" class="ghost" id="cancelBtn" style="display:none;">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- LISTADO -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Clientes registrados</h2>
+      <span class="count" id="countLabel">0 clientes</span>
+    </div>
+    <div class="search">
+      <input type="text" id="searchInput" placeholder="Buscar por nombre, teléfono o dirección...">
+    </div>
+    <div class="ticket-list" id="ticketList"></div>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   MÓDULO: CLIENTES
+   ---------------------------------------------------------
+   Los datos se guardan en localStorage del navegador, así
+   que persisten aunque cierres la pestaña o la compu. Cada
+   navegador/dispositivo tiene su propio almacenamiento, por
+   lo que esto NO sincroniza entre PC y celular (ver charla
+   sobre nube). Estructura pensada para que los próximos
+   módulos (Equipos, Reparaciones, Historial) puedan
+   referenciar customers por su "id".
+   ========================================================= */
+
+const STORAGE_KEY = 'cmservicio_clientes';
+const STORAGE_KEY_NEXTID = 'cmservicio_nextid';
+
+let customers = loadCustomers();
+let nextId = loadNextId();
+let editingId = null;
+
+function loadCustomers(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){
+    console.error('No se pudieron leer los clientes guardados', e);
+    return [];
+  }
+}
+
+function loadNextId(){
+  const raw = localStorage.getItem(STORAGE_KEY_NEXTID);
+  const n = raw ? parseInt(raw, 10) : 1;
+  return isNaN(n) ? 1 : n;
+}
+
+function saveCustomers(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+    localStorage.setItem(STORAGE_KEY_NEXTID, String(nextId));
+  }catch(e){
+    console.error('No se pudieron guardar los clientes', e);
+    alert('No se pudo guardar. El almacenamiento del navegador puede estar lleno o bloqueado.');
+  }
+}
+
+const form = document.getElementById('customerForm');
+const ticketList = document.getElementById('ticketList');
+const countLabel = document.getElementById('countLabel');
+const searchInput = document.getElementById('searchInput');
+const cancelBtn = document.getElementById('cancelBtn');
+const submitBtn = document.getElementById('submitBtn');
+const formTitle = document.getElementById('formTitle');
+
+function genCode(id){
+  return 'CL-' + String(id).padStart(4, '0');
+}
+
+function render(filter=''){
+  const term = filter.trim().toLowerCase();
+  const filtered = customers.filter(c =>
+    !term ||
+    c.nombre.toLowerCase().includes(term) ||
+    c.telefono.toLowerCase().includes(term) ||
+    (c.direccion || '').toLowerCase().includes(term)
+  );
+
+  countLabel.textContent = customers.length + (customers.length === 1 ? ' cliente' : ' clientes');
+
+  if(filtered.length === 0){
+    ticketList.innerHTML = `
+      <div class="empty">
+        <div class="big">${customers.length === 0 ? 'Todavía no hay clientes' : 'Sin resultados'}</div>
+        <div>${customers.length === 0 ? 'Registrá el primero con el formulario de la izquierda.' : 'Probá con otro término de búsqueda.'}</div>
+      </div>`;
+    return;
+  }
+
+  ticketList.innerHTML = filtered.map(c => `
+    <div class="ticket">
+      <div class="name">${escapeHtml(c.nombre)}</div>
+      <div class="ops">
+        <button onclick="editCustomer(${c.id})" title="Editar">✎</button>
+        <button class="del" onclick="deleteCustomer(${c.id})" title="Eliminar">✕</button>
+      </div>
+      <div class="id">${genCode(c.id)}</div>
+      <div class="details">
+        <span><b>Tel:</b> ${escapeHtml(c.telefono)}</span>
+        ${c.direccion ? `<span><b>Dirección:</b> ${escapeHtml(c.direccion)}</span>` : ''}
+      </div>
+      ${c.reparacion ? `<div class="details"><span><b>Reparación:</b> ${escapeHtml(c.reparacion)}</span></div>` : ''}
+      ${c.notas ? `<div class="details"><span>${escapeHtml(c.notas)}</span></div>` : ''}
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  const nombre = document.getElementById('nombre').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const direccion = document.getElementById('direccion').value.trim();
+  const reparacion = document.getElementById('reparacion').value.trim();
+  const notas = document.getElementById('notas').value.trim();
+
+  if(!nombre || !telefono) return;
+
+  if(editingId){
+    const c = customers.find(c => c.id === editingId);
+    Object.assign(c, { nombre, telefono, direccion, reparacion, notas });
+    editingId = null;
+    formTitle.textContent = 'Nuevo cliente';
+    submitBtn.textContent = 'Guardar cliente';
+    cancelBtn.style.display = 'none';
+  } else {
+    customers.push({ id: nextId++, nombre, telefono, direccion, reparacion, notas });
+  }
+
+  saveCustomers();
+  pushToDriveIfConnected();
+  form.reset();
+  render(searchInput.value);
+});
+
+function editCustomer(id){
+  const c = customers.find(c => c.id === id);
+  if(!c) return;
+  editingId = id;
+  document.getElementById('nombre').value = c.nombre;
+  document.getElementById('telefono').value = c.telefono;
+  document.getElementById('direccion').value = c.direccion || '';
+  document.getElementById('reparacion').value = c.reparacion || '';
+  document.getElementById('notas').value = c.notas || '';
+  formTitle.textContent = 'Editar cliente — ' + genCode(c.id);
+  submitBtn.textContent = 'Guardar cambios';
+  cancelBtn.style.display = 'inline-block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function deleteCustomer(id){
+  if(!confirm('¿Eliminar este cliente? Esta acción no se puede deshacer.')) return;
+  customers = customers.filter(c => c.id !== id);
+  saveCustomers();
+  pushToDriveIfConnected();
+  render(searchInput.value);
+}
+
+cancelBtn.addEventListener('click', function(){
+  editingId = null;
+  form.reset();
+  formTitle.textContent = 'Nuevo cliente';
+  submitBtn.textContent = 'Guardar cliente';
+  cancelBtn.style.display = 'none';
+});
+
+searchInput.addEventListener('input', function(){
+  render(this.value);
+});
+
+/* =========================================================
+   SINCRONIZACIÓN CON GOOGLE DRIVE
+   ---------------------------------------------------------
+   IMPORTANTE — antes de que esto funcione tenés que:
+   1. Ir a https://console.cloud.google.com/
+   2. Crear un proyecto (o usar uno existente).
+   3. Activar la "Google Drive API" para ese proyecto.
+   4. Ir a "Credenciales" > "Crear credenciales" > "ID de cliente OAuth".
+      - Tipo de aplicación: "Aplicación web".
+      - En "Orígenes de JavaScript autorizados" agregá la URL
+        desde donde vas a abrir este archivo (por ejemplo
+        http://localhost:5500 si usás un servidor local, o el
+        dominio donde lo subas).
+   5. Copiar el "ID de cliente" que te da Google y pegarlo
+      abajo en GOOGLE_CLIENT_ID, reemplazando el texto de ejemplo.
+
+   Usamos el scope "drive.file": la app solo puede ver/editar
+   los archivos que ELLA MISMA crea en tu Drive. No tiene
+   acceso a tus otros archivos. El archivo se crea visible en
+   la raíz de tu Drive con el nombre que ves en DRIVE_FILE_NAME,
+   así que lo podés abrir y mirar cuando quieras.
+   ========================================================= */
+
+const GOOGLE_CLIENT_ID = '391362499682-p90cl17fpttrm0jmbur5fcq7nkpdjvs4.apps.googleusercontent.com';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_FILE_NAME = 'cmservicio_clientes.json';
+
+let driveAccessToken = null;
+let driveFileId = localStorage.getItem('cmservicio_drive_fileid') || null;
+let tokenClient = null;
+let driveSyncing = false;
+
+const driveStatus = document.getElementById('driveStatus');
+const driveConnectBtn = document.getElementById('driveConnectBtn');
+const driveSyncBtn = document.getElementById('driveSyncBtn');
+
+function setDriveStatus(text, cls){
+  driveStatus.textContent = text;
+  driveStatus.className = 'sync-status' + (cls ? ' ' + cls : '');
+}
+
+function initGoogleClient(){
+  if(typeof google === 'undefined' || !google.accounts){
+    setDriveStatus('⚠ No se pudo cargar Google Identity Services', 'error');
+    return;
+  }
+  if(GOOGLE_CLIENT_ID.includes('TU_CLIENT_ID_AQUI')){
+    setDriveStatus('⚠ Falta configurar GOOGLE_CLIENT_ID en el código', 'error');
+    driveConnectBtn.disabled = true;
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: DRIVE_SCOPE,
+    callback: async (resp) => {
+      if(resp.error){
+        setDriveStatus('⚠ No se pudo conectar: ' + resp.error, 'error');
+        return;
+      }
+      driveAccessToken = resp.access_token;
+      setDriveStatus('● Conectado — sincronizando...', 'connected');
+      await syncWithDrive();
+    }
+  });
+}
+
+driveConnectBtn.addEventListener('click', () => {
+  if(!tokenClient) return;
+  tokenClient.requestAccessToken();
+});
+
+driveSyncBtn.addEventListener('click', () => {
+  syncWithDrive();
+});
+
+async function driveFetch(url, options={}){
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      'Authorization': 'Bearer ' + driveAccessToken
+    }
+  });
+  if(!res.ok){
+    const errText = await res.text();
+    throw new Error('Drive API error: ' + res.status + ' ' + errText);
+  }
+  return res;
+}
+
+async function findDriveFile(){
+  const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`);
+  const data = await res.json();
+  return (data.files && data.files[0]) ? data.files[0] : null;
+}
+
+async function downloadDriveFile(fileId){
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+  return res.json();
+}
+
+async function createDriveFile(content){
+  const boundary = 'cmservicio_boundary';
+  const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+  const body =
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(content)}\r\n` +
+    `--${boundary}--`;
+  const res = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body
+  });
+  const data = await res.json();
+  return data.id;
+}
+
+async function updateDriveFile(fileId, content){
+  await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(content)
+  });
+}
+
+async function syncWithDrive(){
+  if(!driveAccessToken || driveSyncing) return;
+  driveSyncing = true;
+  driveConnectBtn.style.display = 'none';
+  driveSyncBtn.style.display = 'inline-block';
+  try{
+    if(!driveFileId){
+      const existing = await findDriveFile();
+      if(existing) driveFileId = existing.id;
+    }
+
+    if(driveFileId){
+      // Ya existe un archivo en Drive: lo bajamos y lo usamos como fuente de verdad.
+      const remote = await downloadDriveFile(driveFileId);
+      customers = remote.customers || [];
+      nextId = remote.nextId || (customers.reduce((m,c)=>Math.max(m,c.id),0) + 1);
+      saveCustomers(); // también lo dejamos en localStorage como respaldo
+      render(searchInput.value);
+    } else {
+      // No existe todavía: lo creamos con lo que tengamos en este dispositivo.
+      driveFileId = await createDriveFile({ customers, nextId });
+    }
+
+    localStorage.setItem('cmservicio_drive_fileid', driveFileId);
+    setDriveStatus('● Sincronizado con Google Drive', 'connected');
+  }catch(err){
+    console.error(err);
+    setDriveStatus('⚠ Error al sincronizar — revisá la consola', 'error');
+  }finally{
+    driveSyncing = false;
+  }
+}
+
+async function pushToDriveIfConnected(){
+  if(!driveAccessToken || !driveFileId) return;
+  try{
+    await updateDriveFile(driveFileId, { customers, nextId });
+    setDriveStatus('● Sincronizado con Google Drive', 'connected');
+  }catch(err){
+    console.error(err);
+    setDriveStatus('⚠ No se pudo subir el cambio a Drive', 'error');
+  }
+}
+
+window.addEventListener('load', initGoogleClient);
+
+render();
+</script>
+
+</body>
+</html>
